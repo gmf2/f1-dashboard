@@ -156,15 +156,27 @@ function isEnabled(){return out.enabled;}
 // Sesion nativa: SpeechRecognizer en dispositivo via puente Android.
 // El reconocedor nativo entrega una frase por escucha: se rearma tras cada
 // resultado o error recuperable (misma idea que la sesion web).
+// v1.7: los errores terminales (permiso interno 9, cliente 5, ocupado 8,
+// demasiadas peticiones 10, idioma no disponible 11/12) ya NO se reintentan en
+// silencio: la sesion cae al reconocedor del navegador si existe o informa con
+// el codigo concreto. Los recuperables (red/audio/sin coincidencia/silencio)
+// reintentan con tope de 8 por minuto (antes bucle infinito: el micro parpadeaba).
 function natSession(h){
   h=h||{};
-  var active=true;
+  var active=true, restarts=[], inner=null;
+  function fail(code){
+    if(!active)return;
+    active=false;
+    try{window.Android.speechStop();}catch(e){}
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(SR){inner=webSession(h);if(inner)return;}
+    h.onState&&h.onState('error:nativo-'+code);}
   function restart(){
     if(!active)return;
     setTimeout(function(){
       if(!active)return;
       try{window.Android.speechStart('es-ES');}
-      catch(e){active=false;h.onState&&h.onState('error:start');}},250);}
+      catch(e){fail('start');}},250);}
   window.__f1speechready=function(){};
   window.__f1speechpartial=function(){};
   window.__f1speech=function(txt,conf){
@@ -180,16 +192,23 @@ function natSession(h){
     if(!active)return;
     err=String(err);
     if(err==='permiso_denegado'){active=false;h.onState&&h.onState('error:not-allowed');return;}
+    var code=parseInt(err,10);
+    if(code===9){active=false;h.onState&&h.onState('error:not-allowed');return;}
+    if(code===5||code===8||code===10||code===11||code===12){fail(err);return;}
+    var now=Date.now();
+    restarts=restarts.filter(function(t){return now-t<60000;});
+    if(restarts.length>=8){fail(err);return;}
+    restarts.push(now);
     h.onState&&h.onState('warn:nativo-'+err);
     restart();};
   try{window.Android.speechStart('es-ES');}
-  catch(e){h.onState&&h.onState('error:start');return null;}
+  catch(e){fail('start');return null;}
   h.onState&&h.onState('listening');
   return {
-    pause:function(){try{window.Android.speechStop();}catch(e){}},
-    resume:function(){restart();},
-    close:function(){active=false;try{window.Android.speechStop();}catch(e){}h.onState&&h.onState('idle');},
-    isActive:function(){return active;}};}
+    pause:function(){try{window.Android.speechStop();}catch(e){}if(inner)inner.pause();},
+    resume:function(){if(inner){inner.resume();return;}restart();},
+    close:function(){active=false;try{window.Android.speechStop();}catch(e){}if(inner)inner.close();h.onState&&h.onState('idle');},
+    isActive:function(){return active||(inner&&inner.isActive?inner.isActive():false);}};}
 
 // Una sola escucha (compatibilidad): una pregunta por pulsacion.
 function listen(onText,onSt){
@@ -209,9 +228,8 @@ function listen(onText,onSt){
 // Se rearma sola tras cortes del navegador; errores de permiso/dispositivo cierran la sesion.
 // h.bargeIn=true: no pausa la escucha mientras hablo; una frase real del usuario corta
 // la voz (interrupt) y se procesa. La guarda antieco descarta mi propia voz reentrada.
-function listenSession(h){
+function webSession(h){
   h=h||{};
-  if(NAT)return natSession(h);
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){h.onState&&h.onState('unsupported');return null;}
   var rec=null,active=true,netFails=0,restarts=[];
@@ -250,6 +268,12 @@ function listenSession(h){
     resume:function(){if(active&&!rec)start();},
     close:function(){active=false;var r=rec;rec=null;if(r){try{r.onend=null;r.onerror=null;r.onresult=null;r.stop();}catch(e){}}h.onState&&h.onState('idle');},
     isActive:function(){return active;}};}
+
+function listenSession(h){
+  h=h||{};
+  if(NAT)return natSession(h);
+  return webSession(h);
+}
 
 // Filtro de frases de la sesion: ignora ruido corto; orden de cierre por voz.
 function filterPhrase(txt){
