@@ -7,14 +7,21 @@
 // me interrumpe (guarda antieco: si el texto coincide con lo que estoy diciendo, es mi
 // propia voz por el altavoz y se ignora).
 (function(){
-/* Backend nativo de la APK (v1.3): si el puente Android ofrece reconocimiento
+/* Backend nativo de la APK: si el puente Android ofrece reconocimiento
    ON-DEVICE (SpeechRecognizer local, sin descargas) y TTS del sistema, se usa
    ese camino y el audio no sale del dispositivo. Si no, se mantiene el motor
    del navegador (web) y, si tampoco, la interfaz cae a texto con explicacion. */
-var NAT=(function(){
+/* v1.4: TTS nativo y reconocimiento se evaluan por separado. Antes la voz
+   dependia de que hubiera reconocimiento ON-DEVICE; en tabletas sin ese
+   componente la salida de voz quedaba silenciada aunque el TTS si funcionara. */
+var NAT_TTS=(function(){
+  try{return typeof window!=='undefined'&&window.Android
+    &&typeof window.Android.ttsSpeak==='function';}catch(e){return false;}})();
+var NAT_SR=(function(){
   try{return typeof window!=='undefined'&&window.Android
     &&typeof window.Android.speechAvailable==='function'
     &&window.Android.speechAvailable()==='1';}catch(e){return false;}})();
+var NAT=NAT_SR; // la escucha solo usa la via nativa si hay reconocimiento local
 var out={enabled:false,lastError:null,voiceName:null,speaking:false};
 var cbs=[];
 function emit(st,err){for(var i=0;i<cbs.length;i++){try{cbs[i](st,err);}catch(e){}}}
@@ -84,7 +91,7 @@ function interrupt(){
   if(!out.speaking)return false;
   speakToken++;
   spokenNow='';
-  if(NAT){try{window.Android.ttsStop();}catch(e){}}
+  if(NAT_TTS){try{window.Android.ttsStop();}catch(e){}}
   else if('speechSynthesis' in window)window.speechSynthesis.cancel();
   out.speaking=false;
   emit('interrupted');
@@ -109,6 +116,7 @@ function speakQueue(chunks,i,v,tok){
   window.speechSynthesis.speak(u);}
 
 var natQueue=[];
+window.__f1ttserr=function(err){out.lastError=String(err||'sin_voz');emit('speak-error',out.lastError);};
 function natSpeakNext(tok){
   if(tok!==speakToken)return;
   if(!natQueue.length||!out.enabled){out.speaking=false;spokenNow='';emit('speak-end');return;}
@@ -119,7 +127,7 @@ function natSpeakNext(tok){
   try{window.Android.ttsSpeak(c);}catch(e){natSpeakNext(tok);}}
 function speak(text){
   if(!out.enabled)return;
-  if(NAT){
+  if(NAT_TTS){
     var chunksN=chunk(text);
     speakToken++;
     try{window.Android.ttsStop();}catch(e){}
