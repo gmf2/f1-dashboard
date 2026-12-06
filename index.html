@@ -65,7 +65,6 @@ footer button{background:#0a84ff;color:#fff;border:none;border-radius:8px;paddin
 <body>
 <header>
 <h1 id="app-title">Muro de boxes</h1>
-<button id="voice-out">Voz: OFF</button>
 <button id="voice-in" title="Reconocimiento del navegador; en Chrome lo procesa Google, no es local">Micro</button>
 <button id="lapdemo" title="Simula el aviso del ingeniero al completarse una vuelta (datos demo)">Vuelta (demo)</button>
 <div id="mic-consent" style="display:none;width:100%;font-size:12px;background:#3a2c00;color:#f5f5f5;padding:6px 8px;border-radius:6px">Antes de activarlo: el micro usa el reconocimiento de voz del navegador y en Chrome el audio lo procesa Google (no es local). En modo radio la escucha sigue abierta entre preguntas hasta que la cierres con otro toque o diciendo "corta". <button id="mic-yes" style="background:#0a84ff;color:#fff;border:none;border-radius:6px;padding:4px 8px">Entendido, activar micro</button> <button id="mic-no" style="background:#2c2c2e;color:#f5f5f5;border:1px solid #444;border-radius:6px;padding:4px 8px">Ahora no</button></div>
@@ -74,7 +73,6 @@ footer button{background:#0a84ff;color:#fff;border:none;border-radius:8px;paddin
 </header>
 <nav id="tabs">
 <button class="tab on" data-tab="muro">Muro</button>
-<button class="tab" data-tab="box">El box</button>
 <button class="tab" data-tab="d0">Cockpit</button>
 <button class="tab" data-tab="d3">Dirección de carrera</button>
 <button class="tab" data-tab="d9">Carrera</button>
@@ -115,25 +113,20 @@ footer button{background:#0a84ff;color:#fff;border:none;border-radius:8px;paddin
 <button id="send">Enviar</button>
 </footer>
 </div>
-<div class="tabpage" id="tab-box" hidden>
-<iframe id="boxframe" title="El box" allow="microphone"></iframe>
-</div>
 <div class="tabpage" id="tab-dash" hidden>
 <iframe id="dashframe" title="Dashboard"></iframe>
 </div>
 <script>
 (function(){
-  var tabs=document.querySelectorAll('.tab'),pages={muro:document.getElementById('tab-muro'),box:document.getElementById('tab-box'),dash:document.getElementById('tab-dash')};
-  var frame=document.getElementById('boxframe'),dash=document.getElementById('dashframe'),loaded=false,loadedD=false,curDash=null;
+  var tabs=document.querySelectorAll('.tab'),pages={muro:document.getElementById('tab-muro'),dash:document.getElementById('tab-dash')};
+  var dash=document.getElementById('dashframe'),loadedD=false,curDash=null;
   var DASH={d0:0,d3:3,d9:9,d7:7,d8:8,d10:10,d5:5};
   tabs.forEach(function(t){t.addEventListener('click',function(){
     tabs.forEach(function(x){x.classList.toggle('on',x===t);});
     var k=t.getAttribute('data-tab');
     var isDash=Object.prototype.hasOwnProperty.call(DASH,k);
-    pages.muro.hidden=k!=='muro';pages.box.hidden=k!=='box';pages.dash.hidden=!isDash;
+    pages.muro.hidden=k!=='muro';pages.dash.hidden=!isDash;
     document.body.setAttribute('data-tab',k);
-    if(k==='box'&&!loaded){loaded=true;frame.src='box.html?v=15';}
-    if(k==='box'&&loaded){try{frame.contentWindow.dispatchEvent(new Event('resize'));}catch(e){}}
     if(isDash){
       var n=DASH[k];
       if(!loadedD){loadedD=true;curDash=k;dash.src='dashboard.html?embed=1&panel='+n+'&v=10';}
