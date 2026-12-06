@@ -261,11 +261,10 @@ function boot(){
   var rb=el('ctxreset');if(rb)rb.addEventListener('click',function(){window.CHAT.resetMem();renderCtx();addMsg('bot','Contexto reiniciado: empezamos de cero. Pregunta por curvas, frenadas, rivales o vueltas.');});
   el('send').addEventListener('click',function(){var v=el('in').value;el('in').value='';if(v.trim())ask(v);});
   el('in').addEventListener('keydown',function(e){if(e.key==='Enter'){var v=el('in').value;el('in').value='';if(v.trim())ask(v);}});
-  el('voice-out').addEventListener('click',function(){el('voice-out').textContent=window.VOICE.toggle()?'Voz: ON':'Voz: OFF';});
   var session=null,micOK=false,lapN=1;
   window.VOICE.onState(function(st,err){
     if(st==='speak-error'){
-      el('voice-out').textContent='Voz: error';
+      var vob=el('voice-out');if(vob)vob.textContent='Voz: error';
       addMsg('bot','La voz ha fallado en este dispositivo (error del navegador: '+err+'). Revisa el volumen multimedia y la salida de voz del sistema; con ese error concreto puedo afinar la solucion.');}
     // barge-in: ya NO se pausa la escucha al hablar; la propia sesion (bargeIn:true)
     // interrumpe la voz si el usuario habla (guarda antieco incluida en voice.js).
@@ -291,7 +290,9 @@ function boot(){
     if(!session){addMsg('bot','Este navegador no tiene reconocimiento de voz.');return;}
     /* v1.5: la radio es una conversacion de voz: si la salida esta en OFF, se
        activa aqui (antes la radio nunca hablaba si no se habia tocado "Voz: ON"). */
-    if(window.VOICE.setEnabled&&!window.VOICE.isEnabled()){window.VOICE.setEnabled(true);var vo=el('voice-out');if(vo)vo.textContent='Voz: ON';}
+    /* v1.6: la voz de salida viene siempre activa; no hay boton Voz ON/OFF.
+       setEnabled(true) es un no-op si ya esta activa. */
+    if(window.VOICE.setEnabled&&!window.VOICE.isEnabled()){window.VOICE.setEnabled(true);}
     addMsg('bot','Modo radio abierto: habla cuando quieras, no hace falta tocar nada. Si hablas mientras te contesto, me callo y te escucho. Di "corta" o toca Micro para cerrar.');
     window.VOICE.speak('Radio abierta. Habla cuando quieras.');}
   el('voice-in').addEventListener('click',function(){
