@@ -286,7 +286,14 @@ function boot(){
         if(st==='listening'){el('voice-in').textContent='Radio: ON';if(b)b.textContent='🎙 Cerrar radio';}
         else if(st==='idle'){el('voice-in').textContent='Micro';if(b)b.textContent='🎙 Abrir radio';}
         else if(st==='unsupported'){addMsg('bot',inApk?'Este dispositivo no ofrece reconocimiento de voz en el dispositivo, asi que el micro no esta disponible; puedes seguir escribiendo abajo.':'Este navegador no tiene reconocimiento de voz.');radioOff(true);}
-        else if(st.indexOf('error:')===0){addMsg('bot','El micro ha fallado ('+st.slice(6)+'). Sesion cerrada; revisa el permiso de micro del navegador.');radioOff(true);}}});
+        else if(st.indexOf('error:')===0){
+          var code=st.slice(6),msg;
+          if(code==='not-allowed')msg='No tengo permiso de microfono: la sesion se ha cerrado. Vuelve a abrir la radio y acepta el permiso de micro cuando Android lo pida (si lo denegaste para siempre: Ajustes > Aplicaciones > F1 Dashboard > Permisos > Microfono).';
+          else if(code==='nativo-11'||code==='nativo-12')msg='Tu tablet no tiene el reconocimiento de voz en español listo: abre Ajustes > Google > Reconocimiento de voz > Idiomas sin conexion, descarga "Español (España)" y vuelve a abrir la radio.';
+          else if(code==='nativo-8'||code==='nativo-10')msg='El reconocedor de voz esta ocupado. Espera unos segundos y vuelve a abrir la radio.';
+          else if(code==='nativo-start')msg='No he podido iniciar el reconocimiento de voz. Pasame este texto tal cual y afino la solucion.';
+          else msg='El micro ha fallado ('+code+'). Sesion cerrada; pasame este texto tal cual y afino la solucion.';
+          addMsg('bot',msg);radioOff(true);}}});
     if(!session){addMsg('bot','Este navegador no tiene reconocimiento de voz.');return;}
     /* v1.5: la radio es una conversacion de voz: si la salida esta en OFF, se
        activa aqui (antes la radio nunca hablaba si no se habia tocado "Voz: ON"). */
