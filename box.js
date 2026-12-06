@@ -192,6 +192,7 @@ resize();
 const clock=new THREE.Clock();
 (function anim(){
   requestAnimationFrame(anim);
+  if(document.hidden)return;
   const t=clock.getElapsedTime();
   if(car)car.rotation.y=t*0.25;
   if(holo&&window.__boxLoads.holo==='model'){holo.position.y=2.6+Math.sin(t*1.4)*0.06;holo.rotation.y=Math.sin(t*0.5)*0.25;}
