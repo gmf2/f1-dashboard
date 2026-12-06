@@ -193,8 +193,8 @@ function natSession(h){
     err=String(err);
     if(err==='permiso_denegado'){active=false;h.onState&&h.onState('error:not-allowed');return;}
     var code=parseInt(err,10);
-    if(code===9){active=false;h.onState&&h.onState('error:not-allowed');return;}
-    if(code===5||code===8||code===10||code===11||code===12){fail(err);return;}
+    // terminales (o no numericos, p.ej. 'sin_reconocimiento_local'): informa con el codigo exacto
+    if(isNaN(code)||code===5||code===8||code===9||code===10||code===11||code===12){fail(err);return;}
     var now=Date.now();
     restarts=restarts.filter(function(t){return now-t<60000;});
     if(restarts.length>=8){fail(err);return;}
