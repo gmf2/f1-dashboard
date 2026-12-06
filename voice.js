@@ -147,6 +147,11 @@ function toggle(){
   out.lastError=null;
   if(!out.enabled){interrupt();}
   return out.enabled;}
+function setEnabled(v){
+  v=!!v;
+  if(v===out.enabled)return out.enabled;
+  return toggle();}
+function isEnabled(){return out.enabled;}
 
 // Sesion nativa: SpeechRecognizer en dispositivo via puente Android.
 // El reconocedor nativo entrega una frase por escucha: se rearma tras cada
@@ -257,7 +262,7 @@ function isStopCmd(txt){
   return /^(corta|termina|cierra)( (el |la )?(micro|radio|sesion|escucha))?[!.]?$/.test(t)
       || /^(para|callate) (el |la )?(micro|radio|sesion|escucha)[!.]?$/.test(t);}
 
-window.VOICE={speak:speak,toggle:toggle,listen:listen,listenSession:listenSession,native:function(){return NAT;},
+window.VOICE={speak:speak,toggle:toggle,setEnabled:setEnabled,isEnabled:isEnabled,listen:listen,listenSession:listenSession,native:function(){return NAT;},
   filterPhrase:filterPhrase,isStopCmd:isStopCmd,chunk:chunk,onState:onState,
   interrupt:interrupt,looksEcho:looksEcho,isRepeatCmd:isRepeatCmd,
   isSpeaking:function(){return out.speaking;},
