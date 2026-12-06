@@ -22,7 +22,7 @@ var NAT_SR=(function(){
     &&typeof window.Android.speechAvailable==='function'
     &&window.Android.speechAvailable()==='1';}catch(e){return false;}})();
 var NAT=NAT_SR; // la escucha solo usa la via nativa si hay reconocimiento local
-var out={enabled:false,lastError:null,voiceName:null,speaking:false};
+var out={enabled:true,lastError:null,voiceName:null,speaking:false};
 var cbs=[];
 function emit(st,err){for(var i=0;i<cbs.length;i++){try{cbs[i](st,err);}catch(e){}}}
 function onState(f){if(typeof f==='function')cbs.push(f);}
