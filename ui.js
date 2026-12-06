@@ -289,7 +289,11 @@ function boot(){
         else if(st==='unsupported'){addMsg('bot',inApk?'Este dispositivo no ofrece reconocimiento de voz en el dispositivo, asi que el micro no esta disponible; puedes seguir escribiendo abajo.':'Este navegador no tiene reconocimiento de voz.');radioOff(true);}
         else if(st.indexOf('error:')===0){addMsg('bot','El micro ha fallado ('+st.slice(6)+'). Sesion cerrada; revisa el permiso de micro del navegador.');radioOff(true);}}});
     if(!session){addMsg('bot','Este navegador no tiene reconocimiento de voz.');return;}
-    addMsg('bot','Modo radio abierto: habla cuando quieras, no hace falta tocar nada. Si hablas mientras te contesto, me callo y te escucho. Di "corta" o toca Micro para cerrar.');}
+    /* v1.5: la radio es una conversacion de voz: si la salida esta en OFF, se
+       activa aqui (antes la radio nunca hablaba si no se habia tocado "Voz: ON"). */
+    if(window.VOICE.setEnabled&&!window.VOICE.isEnabled()){window.VOICE.setEnabled(true);var vo=el('voice-out');if(vo)vo.textContent='Voz: ON';}
+    addMsg('bot','Modo radio abierto: habla cuando quieras, no hace falta tocar nada. Si hablas mientras te contesto, me callo y te escucho. Di "corta" o toca Micro para cerrar.');
+    window.VOICE.speak('Radio abierta. Habla cuando quieras.');}
   el('voice-in').addEventListener('click',function(){
     if(session){radioOff();return;}
     if(micOK){radioOn();return;}
