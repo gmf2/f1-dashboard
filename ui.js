@@ -289,7 +289,9 @@ function boot(){
         else if(st.indexOf('error:')===0){
           var code=st.slice(6),msg;
           if(code==='not-allowed')msg='No tengo permiso de microfono: la sesion se ha cerrado. Vuelve a abrir la radio y acepta el permiso de micro cuando Android lo pida (si lo denegaste para siempre: Ajustes > Aplicaciones > F1 Dashboard > Permisos > Microfono).';
+          else if(code==='nativo-9')msg='El servicio de voz de la tablet no tiene acceso al micro (error 9). Revisa Ajustes > Aplicaciones > Google > Permisos > Microfono, activalo y vuelve a abrir la radio.';
           else if(code==='nativo-11'||code==='nativo-12')msg='Tu tablet no tiene el reconocimiento de voz en español listo: abre Ajustes > Google > Reconocimiento de voz > Idiomas sin conexion, descarga "Español (España)" y vuelve a abrir la radio.';
+          else if(code==='nativo-sin_reconocimiento_local')msg='Este dispositivo no ofrece reconocimiento de voz; puedes seguir escribiendo abajo.';
           else if(code==='nativo-8'||code==='nativo-10')msg='El reconocedor de voz esta ocupado. Espera unos segundos y vuelve a abrir la radio.';
           else if(code==='nativo-start')msg='No he podido iniciar el reconocimiento de voz. Pasame este texto tal cual y afino la solucion.';
           else msg='El micro ha fallado ('+code+'). Sesion cerrada; pasame este texto tal cual y afino la solucion.';
